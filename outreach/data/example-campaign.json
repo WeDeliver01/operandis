@@ -1,0 +1,34 @@
+{
+  "campaign": "example-campaign",
+  "from": "Ashley at Operandis <admin@operandis.co.za>",
+  "replyTo": "admin@operandis.co.za",
+  "signature": "Kind regards,\nAshley\nOperandis | operandis.co.za\n+27 63 901 8835",
+  "prospects": [
+    {
+      "id": "X-001",
+      "business": "Example Plumbing (fictional)",
+      "email": "owner@example-plumbing.co.za",
+      "priority": "High",
+      "approved": false,
+      "subject": "The call button on example-plumbing.co.za",
+      "body": "Hi there,\n\nThis is a fictional example used by the tests and to show the file format.\n\nWould you be open to me sending a one-page overview? Just reply \"yes\". If not, I won't contact you again."
+    },
+    {
+      "id": "X-002",
+      "business": "Example Electrical (fictional)",
+      "email": "info@example-electrical.co.za",
+      "priority": "Medium",
+      "approved": false,
+      "subject": "A website for Example Electrical",
+      "body": "Hi there,\n\nFictional example.\n\nWould you be open to me sending a one-page overview? Just reply \"yes\". If not, I won't contact you again."
+    },
+    {
+      "id": "X-003",
+      "business": "Example Geysers (fictional, no email)",
+      "email": "",
+      "priority": "Low",
+      "approved": false,
+      "notes": "No published email: phone first."
+    }
+  ]
+}

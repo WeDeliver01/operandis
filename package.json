@@ -16,8 +16,10 @@
     "db:seed:demo": "pnpm --filter @workspace/api-server run seed:demo",
     "create-admin": "pnpm --filter @workspace/api-server run create-admin --",
     "openapi": "pnpm --filter @workspace/api-server run openapi",
-    "test": "pnpm --filter @workspace/domain run test && pnpm --filter @workspace/api-server run test",
-    "test:e2e": "pnpm --filter @workspace/e2e run test"
+    "test": "pnpm --filter @workspace/domain run test && pnpm --filter @workspace/api-server run test && pnpm run test:outreach",
+    "test:e2e": "pnpm --filter @workspace/e2e run test",
+    "outreach": "node outreach/send.mjs",
+    "test:outreach": "node --test outreach/test/send.test.mjs"
   },
   "private": true,
   "devDependencies": {
