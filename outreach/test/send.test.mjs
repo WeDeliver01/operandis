@@ -88,3 +88,14 @@ test("payload is plain text with reply-to, unsubscribe header and safe tags", ()
   assert.match(p.headers["List-Unsubscribe"], /^<mailto:/);
   for (const t of p.tags) assert.match(t.value, /^[A-Za-z0-9_-]+$/);
 });
+
+test("a prospect on hold is never sent, even when approved", async () => {
+  const { file, state } = setup();
+  const c = loadCampaign(file);
+  c.prospects[0].hold = true;
+  fs.writeFileSync(file, JSON.stringify(c));
+  await quiet(() => main(["approve", "X-001", "--file", file, "--state", state]));
+  const row = plan(loadCampaign(file), stores(state)).find((r) => r.prospect.id === "X-001");
+  assert.equal(row.send, false);
+  assert.equal(row.reason, "on hold (verify first)");
+});

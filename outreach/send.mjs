@@ -15,13 +15,14 @@ Commands
   preview                      Write an HTML preview of every draft to the state folder
   approve <ID...>              Mark prospects approved (e.g. approve P-002 P-016)
   unapprove <ID...>            Remove approval
+  release <ID...>              Clear "hold" after you have verified the business
   send                         Dry run: print what would be sent (nothing leaves)
   send --live                  Send approved, uncontacted prospects via Resend
   response <ID> yes|no|unsubscribe   Record a reply; "no"/"unsubscribe" suppresses the address
   suppress <email> [reason]    Never contact this address
 
 Options
-  --file <path>     Campaign JSON (default outreach/data/trades-batch1.json)
+  --file <path>     Campaign JSON (default outreach/data/prospects.json)
   --state <dir>     State folder for ledger/suppression (default outreach/state)
   --limit <n>       Max emails in one run (default 10)
   --delay <ms>      Pause between sends (default 2000)
@@ -31,7 +32,7 @@ Env
   RESEND_API_KEY    Required for --live`;
 
 function parseArgs(argv) {
-  const out = { _: [], file: path.join(HERE, "data/trades-batch1.json"), state: path.join(HERE, "state"), limit: 10, delay: 2000, live: false, yes: false };
+  const out = { _: [], file: path.join(HERE, "data/prospects.json"), state: path.join(HERE, "state"), limit: 10, delay: 2000, live: false, yes: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--file") out.file = argv[++i];
@@ -73,15 +74,19 @@ export async function main(argv = process.argv.slice(2), env = process.env, deps
 
   const c = loadCampaign(o.file);
 
-  if (cmd === "approve" || cmd === "unapprove") {
+  if (cmd === "approve" || cmd === "unapprove" || cmd === "release") {
     const ids = new Set(o._.slice(1));
     if (!ids.size) throw new Error(`${cmd} needs at least one prospect ID`);
     let n = 0;
-    for (const p of c.prospects) if (ids.has(p.id)) { p.approved = cmd === "approve"; n++; }
+    for (const p of c.prospects) if (ids.has(p.id)) {
+      if (cmd === "release") p.hold = false;
+      else p.approved = cmd === "approve";
+      n++;
+    }
     const missing = [...ids].filter((id) => !c.prospects.some((p) => p.id === id));
     if (missing.length) throw new Error(`Unknown IDs: ${missing.join(", ")}`);
     saveCampaign(o.file, c);
-    console.log(`${cmd}d ${n} prospect(s)`);
+    console.log(`${cmd === "release" ? "released" : cmd + "d"} ${n} prospect(s)`);
     return 0;
   }
 

@@ -10,6 +10,7 @@ that consent. The tool enforces this:
 
 - **Dry run by default.** Nothing leaves without `--live`, an API key and a typed `SEND` confirmation.
 - **Explicit approval per prospect.** Drafts start as `"approved": false`.
+- **Holds.** Drafts whose research is thin (single directory source, website not checked, or notes asking for confirmation) carry `"hold": true` and cannot be sent, even if approved, until released.
 - **Once per address, across every campaign.** Every send is written to `state/sent-ledger.jsonl`; an address in the ledger is never emailed again, whatever campaign file it appears in.
 - **Refusals stick.** A "no" or unsubscribe reply goes to `state/suppression.jsonl` and is never contacted again.
 - **No follow-up chasers.** A non-reply is a non-consent. Only a "yes" leads to further email.
@@ -22,7 +23,7 @@ This repository is public. Prospect files (`outreach/data/*`) and send state (`o
 third-party contact details. Copy the campaign file to the server directly, e.g.
 
 ```bash
-scp trades-batch1.json user@web01.operandis.co.za:/srv/operandis/outreach/data/
+scp prospects.json user@web01.operandis.co.za:/srv/operandis/outreach/data/
 ```
 
 Back up `outreach/state/` on the server: the ledger is what guarantees nobody is emailed twice.
@@ -36,6 +37,7 @@ Node 22+, no dependencies. Run from the repository root.
 node outreach/send.mjs status                     # who would be sent, and why not
 node outreach/send.mjs preview                    # writes outreach/state/preview-<campaign>.html
 node outreach/send.mjs approve P-002 P-016        # approve specific drafts
+node outreach/send.mjs release P-140              # clear a hold once you have verified the business
 node outreach/send.mjs send                       # dry run: lists what would go out
 RESEND_API_KEY=re_xxx node outreach/send.mjs send --live --limit 5
 node outreach/send.mjs response P-002 yes         # they said yes: send the overview yourself
@@ -43,7 +45,7 @@ node outreach/send.mjs response P-016 no          # suppress
 node outreach/send.mjs suppress someone@example.co.za "asked not to be contacted"
 ```
 
-Options: `--file <campaign.json>` (default `outreach/data/trades-batch1.json`), `--state <dir>`, `--limit <n>` (default 10),
+Options: `--file <campaign.json>` (default `outreach/data/prospects.json`), `--state <dir>`, `--limit <n>` (default 10),
 `--delay <ms>` between sends (default 2000), `--yes` to skip the typed confirmation.
 
 A failed send stops the run so you can check the error; already-sent prospects are recorded and will be skipped next time.

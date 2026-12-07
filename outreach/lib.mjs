@@ -81,6 +81,7 @@ export function plan(campaign, { ledger, suppression }) {
     if (!e) reason = "no email (call first)";
     else if (suppressed.has(e)) reason = "suppressed (do not contact)";
     else if (contacted.has(e)) reason = "already contacted once";
+    else if (p.hold === true) reason = "on hold (verify first)";
     else if (p.approved !== true) reason = "not approved";
     return { prospect: p, send: reason === null, reason: reason || "ready" };
   });
