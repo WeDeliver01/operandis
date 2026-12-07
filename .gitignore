@@ -13,3 +13,9 @@ test-results/
 deploy/.env.production
 deploy/.previous-release
 !.env.production.example
+
+# Outreach: prospect data and send state hold third-party contact details.
+# Never commit them (this repository is public). Only the fictional example is tracked.
+outreach/state/
+outreach/data/*
+!outreach/data/example-campaign.json
